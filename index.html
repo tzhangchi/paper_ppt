@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>开源知识库软件质量评估及风险管控研究｜毕业答辩</title>
+  <meta name="description" content="清华大学工程管理硕士学位论文答辩 HTML 演示稿：开源知识库软件质量评估及风险管控研究" />
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: rgba(255, 255, 255, 0.085);
+      --panel-strong: rgba(255, 255, 255, 0.14);
+      --panel-soft: rgba(255, 255, 255, 0.055);
+      --text: #eef5ff;
+      --muted: #a8b6c8;
+      --line: rgba(255,255,255,.16);
+      --primary: #6ee7ff;
+      --secondary: #a78bfa;
+      --accent: #34d399;
+      --warn: #fbbf24;
+      --danger: #fb7185;
+      --ink: #07111f;
+      --card-radius: 28px;
+      --slide-w: 1280px;
+      --slide-h: 720px;
+      --shadow: 0 24px 80px rgba(0, 0, 0, .45);
+      --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+    body {
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(110,231,255,.24), transparent 28%),
+        radial-gradient(circle at 84% 14%, rgba(167,139,250,.25), transparent 30%),
+        radial-gradient(circle at 74% 82%, rgba(52,211,153,.16), transparent 28%),
+        linear-gradient(135deg, #06101d 0%, #0a1323 46%, #050914 100%);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at center, rgba(0,0,0,.9), transparent 82%);
+      pointer-events: none;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+
+    .slide {
+      position: absolute;
+      width: min(var(--slide-w), calc(100vw - 36px));
+      aspect-ratio: 16 / 9;
+      max-height: calc(100vh - 36px);
+      padding: 52px 62px;
+      border-radius: var(--card-radius);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.13), rgba(255,255,255,.055)),
+        radial-gradient(circle at 92% 10%, rgba(110,231,255,.18), transparent 24%),
+        radial-gradient(circle at 9% 90%, rgba(167,139,250,.14), transparent 28%);
+      border: 1px solid rgba(255,255,255,.16);
+      box-shadow: var(--shadow);
+      transform: scale(.985) translateX(60px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s ease, transform .35s ease;
+      overflow: hidden;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: scale(1) translateX(0);
+      pointer-events: auto;
+    }
+    .slide.prev {
+      transform: scale(.985) translateX(-60px);
+    }
+    .slide::after {
+      content: "";
+      position: absolute;
+      inset: auto -160px -240px auto;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(110,231,255,.16), transparent 62%);
+      pointer-events: none;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border: 1px solid rgba(110,231,255,.26);
+      background: rgba(110,231,255,.09);
+      color: #b8f4ff;
+      border-radius: 999px;
+      font-size: 16px;
+      letter-spacing: .08em;
+      margin-bottom: 18px;
+    }
+    .kicker::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 22px var(--primary);
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    h1 {
+      font-size: 60px;
+      line-height: 1.12;
+      letter-spacing: -0.05em;
+      font-weight: 780;
+      max-width: 980px;
+    }
+    h2 {
+      font-size: 43px;
+      line-height: 1.16;
+      letter-spacing: -0.035em;
+      margin-bottom: 24px;
+      font-weight: 760;
+    }
+    h3 {
+      font-size: 25px;
+      line-height: 1.25;
+      font-weight: 720;
+      margin-bottom: 12px;
+    }
+    .subtitle {
+      margin-top: 22px;
+      font-size: 26px;
+      color: var(--muted);
+      line-height: 1.45;
+      max-width: 920px;
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(2, max-content);
+      gap: 10px 32px;
+      margin-top: 52px;
+      color: #d9e6f6;
+      font-size: 20px;
+    }
+    .meta span { color: var(--muted); }
+
+    .grid { display: grid; gap: 22px; }
+    .grid.two { grid-template-columns: 1fr 1fr; }
+    .grid.three { grid-template-columns: repeat(3, 1fr); }
+    .grid.four { grid-template-columns: repeat(4, 1fr); }
+    .grid.sidebar { grid-template-columns: 360px 1fr; align-items: stretch; }
+    .grid.narrow-wide { grid-template-columns: .85fr 1.15fr; }
+    .grid.wide-narrow { grid-template-columns: 1.15fr .85fr; }
+
+    .card {
+      position: relative;
+      padding: 24px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      backdrop-filter: blur(6px);
+    }
+    .card.soft { background: var(--panel-soft); }
+    .card.strong { background: var(--panel-strong); }
+    .card.light {
+      background: rgba(255,255,255,.88);
+      color: var(--ink);
+      border: 0;
+    }
+    .card.gradient {
+      background: linear-gradient(135deg, rgba(110,231,255,.16), rgba(167,139,250,.12));
+    }
+    .tag {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.11);
+      color: #dcecff;
+      font-size: 14px;
+      letter-spacing: .04em;
+      margin-bottom: 12px;
+    }
+    .tag.primary { background: rgba(110,231,255,.16); color: #c8f8ff; }
+    .tag.accent { background: rgba(52,211,153,.16); color: #c6f6e1; }
+    .tag.warn { background: rgba(251,191,36,.16); color: #fff0b5; }
+    .tag.danger { background: rgba(251,113,133,.17); color: #ffd0d8; }
+
+    .muted { color: var(--muted); }
+    .accent { color: var(--accent); }
+    .primary { color: var(--primary); }
+    .secondary { color: var(--secondary); }
+    .warn { color: var(--warn); }
+    .danger { color: var(--danger); }
+    .big { font-size: 42px; line-height: 1.08; font-weight: 780; letter-spacing: -.04em; }
+    .num {
+      font-size: 52px;
+      line-height: 1;
+      font-weight: 820;
+      letter-spacing: -0.045em;
+    }
+    .unit { font-size: 18px; color: var(--muted); margin-top: 6px; }
+    .small { font-size: 15px; line-height: 1.5; }
+    .body-text { font-size: 22px; line-height: 1.55; color: #d9e6f6; }
+    .body-text strong { color: #fff; }
+
+    ul.clean {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 13px;
+      font-size: 21px;
+      line-height: 1.35;
+    }
+    ul.clean li {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    ul.clean li::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      margin-top: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 18px rgba(110,231,255,.8);
+    }
+    .steps {
+      display: flex;
+      gap: 14px;
+      align-items: stretch;
+      margin-top: 8px;
+    }
+    .step {
+      flex: 1;
+      padding: 18px 16px;
+      min-height: 96px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--line);
+      display: grid;
+      align-content: center;
+      text-align: center;
+      position: relative;
+    }
+    .step:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -22px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--primary);
+      font-size: 24px;
+      font-weight: 800;
+      z-index: 2;
+    }
+    .step b { font-size: 20px; }
+    .step span { color: var(--muted); margin-top: 7px; font-size: 14px; }
+
+    .formula {
+      font-family: var(--mono);
+      font-size: 28px;
+      line-height: 1.45;
+      padding: 22px 24px;
+      border-radius: 18px;
+      background: rgba(5, 10, 20, .46);
+      border: 1px solid rgba(110,231,255,.22);
+      color: #e9fbff;
+      margin: 12px 0;
+    }
+
+    .split-title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+    .split-title h2 { margin-bottom: 0; }
+    .section-no {
+      font-family: var(--mono);
+      color: rgba(255,255,255,.46);
+      font-size: 18px;
+    }
+
+    .diagram {
+      width: 100%;
+      height: 100%;
+      min-height: 300px;
+    }
+    .node {
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.08);
+      border-radius: 18px;
+      padding: 16px 18px;
+      text-align: center;
+      font-size: 18px;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+    .compare .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .head b { font-size: 24px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 999px;
+      padding: 7px 11px;
+      background: rgba(255,255,255,.09);
+      color: #dce9ff;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .pill.good { background: rgba(52,211,153,.16); color: #c5f7e4; }
+    .pill.bad { background: rgba(251,113,133,.18); color: #ffd6de; }
+
+    .bar-chart { display: grid; gap: 12px; margin-top: 8px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 210px 1fr 86px;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+    }
+    .bar-track {
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .bar-fill {
+      height: 100%;
+      width: var(--w);
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+    }
+    .bar-value { text-align: right; color: #eaf6ff; font-family: var(--mono); }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 16px;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+    }
+    .table th, .table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      vertical-align: middle;
+    }
+    .table th { color: #c7f6ff; font-weight: 700; background: rgba(110,231,255,.08); }
+    .table tr:last-child td { border-bottom: 0; }
+    .table .right { text-align: right; font-family: var(--mono); }
+
+    .mini-flow {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .mini-flow .box {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--line);
+      min-height: 126px;
+    }
+    .box .icon { font-size: 28px; margin-bottom: 10px; }
+    .box p { color: var(--muted); line-height: 1.45; font-size: 15px; }
+
+    .chain {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    .chain .tier {
+      padding: 20px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.15);
+      background: rgba(255,255,255,.08);
+      position: relative;
+    }
+    .chain .tier:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -24px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--primary);
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .chip {
+      display: inline-flex;
+      padding: 7px 10px;
+      background: rgba(255,255,255,.09);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 999px;
+      font-size: 13px;
+      color: #d9e7f7;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 18px;
+      position: relative;
+      padding-left: 22px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: linear-gradient(var(--primary), var(--secondary));
+    }
+    .timeline .item {
+      position: relative;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid var(--line);
+    }
+    .timeline .item::before {
+      content: "";
+      position: absolute;
+      left: -27px;
+      top: 24px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 18px rgba(110,231,255,.7);
+    }
+    .timeline b { font-size: 18px; }
+    .timeline p { color: var(--muted); line-height: 1.45; margin-top: 6px; font-size: 15px; }
+
+    .footer {
+      position: absolute;
+      left: 62px;
+      right: 62px;
+      bottom: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: rgba(226,239,255,.58);
+      font-size: 14px;
+      z-index: 4;
+    }
+    .progress-wrap {
+      position: fixed;
+      left: 22px;
+      right: 22px;
+      bottom: 16px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      z-index: 10;
+      overflow: hidden;
+    }
+    .progress { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent)); }
+    .hud {
+      position: fixed;
+      right: 24px;
+      top: 18px;
+      z-index: 12;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: rgba(238,245,255,.72);
+      font-size: 13px;
+    }
+    .kbd {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.17);
+      background: rgba(0,0,0,.25);
+      font-family: var(--mono);
+      color: #eff7ff;
+    }
+    .slide-counter {
+      font-family: var(--mono);
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.14);
+    }
+
+    .notes-toggle {
+      cursor: pointer;
+      user-select: none;
+    }
+    aside.notes {
+      display: none;
+      position: absolute;
+      left: 62px;
+      right: 62px;
+      bottom: 62px;
+      max-height: 220px;
+      overflow: auto;
+      z-index: 20;
+      padding: 18px 20px;
+      border-radius: 18px;
+      color: #eaf4ff;
+      background: rgba(5, 10, 20, .82);
+      border: 1px solid rgba(110,231,255,.24);
+      box-shadow: 0 18px 44px rgba(0,0,0,.35);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+    body.show-notes .slide.active aside.notes { display: block; }
+
+    .cover-art {
+      position: absolute;
+      right: 58px;
+      bottom: 72px;
+      width: 420px;
+      height: 270px;
+      opacity: .98;
+    }
+    .cover-art .orb {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.18);
+      background: radial-gradient(circle at 30% 30%, rgba(110,231,255,.42), rgba(110,231,255,.06));
+      box-shadow: inset 0 0 44px rgba(255,255,255,.08), 0 0 36px rgba(110,231,255,.18);
+    }
+    .cover-art .orb:nth-child(1) { width: 180px; height: 180px; left: 10px; top: 90px; }
+    .cover-art .orb:nth-child(2) { width: 140px; height: 140px; left: 205px; top: 10px; background: radial-gradient(circle at 30% 30%, rgba(167,139,250,.44), rgba(167,139,250,.06)); }
+    .cover-art .orb:nth-child(3) { width: 106px; height: 106px; left: 275px; top: 160px; background: radial-gradient(circle at 30% 30%, rgba(52,211,153,.42), rgba(52,211,153,.06)); }
+    .cover-art .link { position: absolute; height: 2px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.42), transparent); transform-origin: left center; }
+    .cover-art .l1 { left: 142px; top: 150px; width: 170px; transform: rotate(-35deg); }
+    .cover-art .l2 { left: 292px; top: 126px; width: 112px; transform: rotate(74deg); }
+    .cover-art .l3 { left: 132px; top: 205px; width: 210px; transform: rotate(0deg); }
+
+    .quote {
+      font-size: 28px;
+      line-height: 1.4;
+      color: #eaf8ff;
+      padding: 24px 28px;
+      border-left: 4px solid var(--primary);
+      background: rgba(110,231,255,.08);
+      border-radius: 0 18px 18px 0;
+    }
+
+    .title-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 34px;
+      align-items: center;
+      height: 100%;
+      padding-bottom: 30px;
+    }
+
+    .result-badge {
+      display: grid;
+      place-items: center;
+      min-height: 230px;
+      border-radius: 32px;
+      background: radial-gradient(circle at 30% 20%, rgba(52,211,153,.25), rgba(255,255,255,.08));
+      border: 1px solid rgba(52,211,153,.25);
+      text-align: center;
+    }
+    .result-badge .percent { font-size: 88px; font-weight: 850; letter-spacing: -.07em; color: #c6f8e3; line-height: 1; }
+    .result-badge .label { margin-top: 14px; color: var(--muted); font-size: 21px; }
+
+    .print-hint { display: none; }
+
+    body.overview { overflow: auto; }
+    body.overview .deck {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 18px;
+      align-items: start;
+      padding: 80px 32px 48px;
+      height: auto;
+      min-height: 100vh;
+      place-items: unset;
+    }
+    body.overview .slide {
+      position: relative;
+      width: 100%;
+      max-height: unset;
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+      padding: 22px;
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    body.overview .slide * { transform-origin: top left; }
+    body.overview .slide h1 { font-size: 26px; }
+    body.overview .slide h2 { font-size: 22px; margin-bottom: 12px; }
+    body.overview .slide .body-text,
+    body.overview .slide ul.clean,
+    body.overview .slide .table,
+    body.overview .slide .bar-row { font-size: 11px; }
+    body.overview .slide .footer,
+    body.overview .slide aside.notes { display: none !important; }
+    body.overview .progress-wrap { display: none; }
+
+    @media (max-width: 900px) {
+      .slide { padding: 34px 26px; overflow: auto; }
+      h1 { font-size: 42px; }
+      h2 { font-size: 32px; }
+      .grid.two, .grid.three, .grid.four, .grid.sidebar, .grid.narrow-wide, .grid.wide-narrow, .compare, .title-grid, .chain { grid-template-columns: 1fr; }
+      .cover-art { display: none; }
+      .footer { left: 26px; right: 26px; }
+      .meta { grid-template-columns: 1fr; }
+      .steps { flex-direction: column; }
+      .step:not(:last-child)::after, .chain .tier:not(:last-child)::after { display: none; }
+      .bar-row { grid-template-columns: 140px 1fr 70px; }
+    }
+
+    @media print {
+      html, body { overflow: visible; height: auto; background: #fff; }
+      body::before, .hud, .progress-wrap { display: none !important; }
+      .deck { display: block; height: auto; }
+      .slide {
+        position: relative;
+        opacity: 1 !important;
+        transform: none !important;
+        width: 100vw;
+        height: 56.25vw;
+        max-height: none;
+        page-break-after: always;
+        box-shadow: none;
+        border-radius: 0;
+        border: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hud" aria-label="presentation controls">
+    <span class="kbd">←</span><span class="kbd">→</span>
+    <span class="kbd notes-toggle" title="显示/隐藏演讲提示">N</span>
+    <span class="kbd" title="总览模式">G</span>
+    <span class="kbd" title="全屏">F</span>
+    <span class="slide-counter" id="counter">1 / 18</span>
+  </div>
+  <main class="deck" id="deck">
+
+    <section class="slide active" data-title="封面">
+      <div class="kicker">清华大学工程管理硕士学位论文答辩</div>
+      <div class="title-grid">
+        <div>
+          <h1>开源知识库软件质量评估及风险管控研究</h1>
+          <p class="subtitle">以 Affine 项目为案例，构建“供应链风险导向”的质量评估与治理方案</p>
+          <div class="meta">
+            <div><span>答辩学生：</span>张驰</div>
+            <div><span>培养单位：</span>工业工程系</div>
+            <div><span>指导教师：</span>蔡临宁 副教授</div>
+            <div><span>联合指导：</span>孙浩惠 高级工程师</div>
+          </div>
+        </div>
+        <div class="card gradient">
+          <span class="tag primary">关键词</span>
+          <div class="chip-row">
+            <span class="chip">开源软件质量</span>
+            <span class="chip">软件供应链安全</span>
+            <span class="chip">SBOM</span>
+            <span class="chip">FMEA</span>
+            <span class="chip">AHP</span>
+            <span class="chip">风险管控</span>
+          </div>
+          <p class="body-text" style="margin-top:24px">主线一句话：<strong>把不可见的依赖风险，转化为可评估、可排序、可阻断的质量管理对象。</strong></p>
+        </div>
+      </div>
+      <div class="cover-art" aria-hidden="true">
+        <div class="link l1"></div><div class="link l2"></div><div class="link l3"></div>
+        <div class="orb"></div><div class="orb"></div><div class="orb"></div>
+      </div>
+      <div class="footer"><span>参考徐永坚师姐答辩结构：研究对象 → 背景 → 问题 → 思路 → 验证 → 结论</span><span>01</span></div>
+      <aside class="notes">开场建议：先用一句话压住主题——“我研究的是开源知识库软件在供应链风险下的质量评估和管控问题”。随后说明本汇报参考师姐的工程管理答辩结构，但把“物流强度指标”替换为“供应链风险导向质量评估体系”。</aside>
+    </section>
+
+    <section class="slide" data-title="研究对象">
+      <div class="split-title"><h2>研究对象：开源知识库软件 Affine</h2><span class="section-no">研究题目</span></div>
+      <div class="grid two">
+        <div class="card strong">
+          <span class="tag primary">定义</span>
+          <p class="body-text">Affine 是 WY 公司自 2022 年启动的开源知识库软件项目，面向企业知识管理与协作，核心功能覆盖知识库管理、知识规划和可视化协作。</p>
+          <div class="mini-flow">
+            <div class="box"><div class="icon">📚</div><b>知识库管理</b><p>文档、页面、内容组织</p></div>
+            <div class="box"><div class="icon">🧭</div><b>知识规划</b><p>结构化沉淀与复用</p></div>
+            <div class="box"><div class="icon">🤝</div><b>可视化协作</b><p>多人协作与交互</p></div>
+          </div>
+        </div>
+        <div class="card">
+          <span class="tag accent">研究内容</span>
+          <div class="quote">供应链风险导向的软件质量评估</div>
+          <ul class="clean" style="margin-top:24px">
+            <li>识别开源知识库软件的质量风险来源</li>
+            <li>建立 ISO/IEC 25010 与供应链失效模式映射</li>
+            <li>用 FMEA-AHP 对风险进行量化排序</li>
+            <li>通过 SBOM、自动化扫描和模拟攻击验证管控效果</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer"><span>研究对象从“软件功能”延伸到“依赖、构建、社区、响应流程”</span><span>02</span></div>
+      <aside class="notes">这一页要像师姐 PPT 第二页一样，先把研究对象讲清楚。不要急着讲模型，先让老师知道 Affine 为什么不是普通软件：它依赖开源组件、社区贡献和自动化构建流程，因此质量问题天然带有供应链属性。</aside>
+    </section>
+
+    <section class="slide" data-title="研究背景：开源生态增长">
+      <div class="split-title"><h2>背景一：开源软件成为数字化基础设施</h2><span class="section-no">研究背景</span></div>
+      <div class="grid four">
+        <div class="card"><div class="num primary">4.2亿</div><div class="unit">2023 年 GitHub 托管仓库</div></div>
+        <div class="card"><div class="num secondary">7300万</div><div class="unit">2023 年新增仓库</div></div>
+        <div class="card"><div class="num accent">90%</div><div class="unit">现代软件应用包含开源组件</div></div>
+        <div class="card"><div class="num warn">6.6万亿+</div><div class="unit">预计 2024 年开源组件下载量</div></div>
+      </div>
+      <div class="card" style="margin-top:24px; height:280px;">
+        <span class="tag primary">趋势图：2018—2023 年开源项目数量持续增长</span>
+        <svg viewBox="0 0 1040 230" width="100%" height="220" role="img" aria-label="GitHub repositories trend">
+          <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#6ee7ff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+          <line x1="58" y1="190" x2="1000" y2="190" stroke="rgba(255,255,255,.24)"/>
+          <line x1="58" y1="28" x2="58" y2="190" stroke="rgba(255,255,255,.24)"/>
+          <g fill="url(#g1)">
+            <rect x="112" y="144" width="70" height="46" rx="8"/><rect x="250" y="124" width="70" height="66" rx="8"/><rect x="388" y="100" width="70" height="90" rx="8"/><rect x="526" y="82" width="70" height="108" rx="8"/><rect x="664" y="61" width="70" height="129" rx="8"/><rect x="802" y="30" width="70" height="160" rx="8"/>
+          </g>
+          <g fill="#eaf6ff" font-family="var(--mono)" font-size="20" text-anchor="middle">
+            <text x="147" y="136">9.4</text><text x="285" y="116">14</text><text x="423" y="92">20</text><text x="561" y="74">31.6</text><text x="699" y="53">34.7</text><text x="837" y="22">42</text>
+          </g>
+          <polyline points="147,64 285,43 423,61 561,91 699,82 837,106" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="#bfefff" font-size="15" text-anchor="middle"><text x="147" y="210">2018</text><text x="285" y="210">2019</text><text x="423" y="210">2020</text><text x="561" y="210">2021</text><text x="699" y="210">2022</text><text x="837" y="210">2023</text></g>
+          <text x="948" y="42" fill="#34d399" font-size="18">增长率</text><text x="938" y="74" fill="#a8b6c8" font-size="16">仓库数（亿）</text>
+        </svg>
+      </div>
+      <div class="footer"><span>开源带来复用效率，也带来依赖链条复杂化</span><span>03</span></div>
+      <aside class="notes">这一页对应师姐的行业背景页。重点不是堆数据，而是转折：开源已经是基础设施，质量保障对象不再只是自研代码，而是“自研代码 + 第三方组件 + 构建工具 + 社区流程”。</aside>
+    </section>
+
+    <section class="slide" data-title="研究背景：供应链风险">
+      <div class="split-title"><h2>背景二：软件质量问题正在向供应链迁移</h2><span class="section-no">研究背景</span></div>
+      <div class="grid narrow-wide">
+        <div class="card strong">
+          <span class="tag danger">核心判断</span>
+          <p class="big">现代软件的风险，往往不是“我写错了”，而是“我依赖了什么”。</p>
+          <p class="body-text" style="margin-top:22px">依赖项投毒、漏洞传导、构建产物污染、SBOM 缺失，都会直接影响安全性、可靠性和可维护性。</p>
+        </div>
+        <div class="card">
+          <span class="tag warn">供应链风险链条</span>
+          <div class="steps">
+            <div class="step"><b>组件引入</b><span>第三方包 / 传递依赖</span></div>
+            <div class="step"><b>版本变化</b><span>漏洞、投毒、停维</span></div>
+            <div class="step"><b>构建发布</b><span>CI/CD、锁文件、制品</span></div>
+            <div class="step"><b>用户影响</b><span>安全与信任受损</span></div>
+          </div>
+          <div class="card soft" style="margin-top:28px">
+            <ul class="clean">
+              <li>恶意软件包数量增长，使传统人工审查难以覆盖</li>
+              <li>多级依赖使风险隐藏在直接依赖之外</li>
+              <li>缺少 SBOM 时，漏洞影响范围难以及时定位</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>供应链风险不是独立安全议题，而是开源软件质量评估的重要维度</span><span>04</span></div>
+      <aside class="notes">这里要把研究的必要性讲透：开源软件质量评估不能只看功能好不好、代码有没有 bug，还要看供应链是否透明、依赖是否安全、漏洞响应是否可控。</aside>
+    </section>
+
+    <section class="slide" data-title="Affine 现实挑战">
+      <div class="split-title"><h2>Affine 项目面临的实际挑战</h2><span class="section-no">研究背景</span></div>
+      <div class="grid three">
+        <div class="card"><span class="tag primary">用户增长</span><div class="num">5.3万+</div><div class="unit">开发者关注</div><p class="small muted" style="margin-top:16px">项目影响力提高，质量问题的外部影响同步放大。</p></div>
+        <div class="card"><span class="tag accent">迭代速度</span><div class="num">100+</div><div class="unit">累计发布版本</div><p class="small muted" style="margin-top:16px">快速迭代带来依赖更新、构建流程和安全验证压力。</p></div>
+        <div class="card"><span class="tag warn">依赖复杂</span><div class="num">多级</div><div class="unit">直接依赖与传递依赖</div><p class="small muted" style="margin-top:16px">二级、三级依赖成为更隐蔽的供应链攻击入口。</p></div>
+      </div>
+      <div class="card gradient" style="margin-top:26px">
+        <h3>挑战归纳</h3>
+        <div class="grid three">
+          <ul class="clean"><li>供应链透明度不足</li><li>依赖安全性不确定</li></ul>
+          <ul class="clean"><li>漏洞响应流程不稳定</li><li>组件维护状态不可控</li></ul>
+          <ul class="clean"><li>传统质量模型难以落地</li><li>风险优先级缺乏量化依据</li></ul>
+        </div>
+      </div>
+      <div class="footer"><span>研究切入点：以供应链风险识别与管控，推动开源知识库软件质量改进</span><span>05</span></div>
+      <aside class="notes">可以说：Affine 是一个很好的工程管理案例，因为它既有真实产品和社区，又有复杂依赖和安全压力。论文不是抽象谈供应链，而是围绕实际项目建立方法并验证。</aside>
+    </section>
+
+    <section class="slide" data-title="问题分析">
+      <div class="split-title"><h2>问题分析：现有质量评估方法的不足</h2><span class="section-no">问题分析</span></div>
+      <div class="compare">
+        <div class="card">
+          <div class="head"><b>传统方法</b><span class="pill bad">偏静态 / 偏功能</span></div>
+          <ul class="clean">
+            <li>以通用软件质量特性为主，对开源社区和依赖链考虑不足</li>
+            <li>更关注单个软件本体，难以覆盖第三方组件与构建流程</li>
+            <li>风险评估常停留在定性描述，缺少排序依据</li>
+            <li>评估结果不容易转化为自动化管控动作</li>
+          </ul>
+        </div>
+        <div class="card strong">
+          <div class="head"><b>本文方法</b><span class="pill good">风险导向 / 可落地</span></div>
+          <ul class="clean">
+            <li>以 ISO/IEC 25010 为基础，引入供应链风险视角</li>
+            <li>通过 SBOM 将依赖结构转化为可观测对象</li>
+            <li>用 FMEA-AHP 建立风险量化与优先级排序</li>
+            <li>将结果落地到 CI/CD 扫描、白名单校验和自动阻断</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote" style="margin-top:28px">从“评估软件质量”转向“识别影响质量的供应链失效模式，并给出治理优先级”。</div>
+      <div class="footer"><span>对应师姐“传统方法 vs 改进方法”的表达结构</span><span>06</span></div>
+      <aside class="notes">这一页是答辩主线的关键：不是否定 ISO/IEC 25010，而是说它需要结合开源软件供应链特征进行扩展；不是只做安全工具，而是把安全风险纳入质量评估体系。</aside>
+    </section>
+
+    <section class="slide" data-title="研究目标与意义">
+      <div class="split-title"><h2>研究目标与意义</h2><span class="section-no">研究目的及意义</span></div>
+      <div class="grid three">
+        <div class="card strong">
+          <span class="tag primary">目标 1</span>
+          <h3>明确评估边界</h3>
+          <p class="body-text">把安全性、可靠性、可维护性与供应链透明度、依赖管理、社区响应机制关联起来。</p>
+        </div>
+        <div class="card strong">
+          <span class="tag secondary">目标 2</span>
+          <h3>构建排序方法</h3>
+          <p class="body-text">引入 AHP 改进 FMEA，形成 WRPN 排序，识别最需要优先治理的风险。</p>
+        </div>
+        <div class="card strong">
+          <span class="tag accent">目标 3</span>
+          <h3>验证管控效果</h3>
+          <p class="body-text">围绕高优先级风险，在 Affine 项目中实施 SBOM、依赖扫描与攻击模拟验证。</p>
+        </div>
+      </div>
+      <div class="grid two" style="margin-top:24px">
+        <div class="card"><h3>理论意义</h3><ul class="clean"><li>补充开源知识库软件质量评估框架</li><li>扩展 FMEA-AHP 在软件供应链中的应用</li></ul></div>
+        <div class="card"><h3>实践意义</h3><ul class="clean"><li>为 Affine 项目建立可执行的风险治理流程</li><li>为企业选型和开源社区治理提供参考</li></ul></div>
+      </div>
+      <div class="footer"><span>目标要讲成“评估—排序—管控—验证”的闭环</span><span>07</span></div>
+      <aside class="notes">建议把三项目标用一个闭环概括：首先知道评估什么，其次知道哪个风险最重要，最后知道怎么治理并验证效果。</aside>
+    </section>
+
+    <section class="slide" data-title="研究思路">
+      <div class="split-title"><h2>研究思路：从质量特性到管控动作</h2><span class="section-no">研究思路</span></div>
+      <div class="steps" style="margin-top:18px">
+        <div class="step"><b>探索</b><span>文献与标准梳理</span></div>
+        <div class="step"><b>描述</b><span>风险来源识别</span></div>
+        <div class="step"><b>解释</b><span>FMEA-AHP 建模</span></div>
+        <div class="step"><b>反馈</b><span>实验验证与优化</span></div>
+      </div>
+      <div class="card" style="margin-top:32px">
+        <svg viewBox="0 0 1080 320" width="100%" height="320" role="img" aria-label="research roadmap">
+          <defs>
+            <linearGradient id="road" x1="0" x2="1"><stop offset="0" stop-color="#6ee7ff"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#34d399"/></linearGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <path d="M70 160 C180 60, 270 60, 380 160 S590 320, 700 160 S900 60, 1010 160" fill="none" stroke="url(#road)" stroke-width="8" stroke-linecap="round" filter="url(#glow)"/>
+          <g font-family="var(--font)" text-anchor="middle">
+            <g transform="translate(80 160)"><circle r="40" fill="rgba(110,231,255,.18)" stroke="#6ee7ff"/><text y="-5" fill="#fff" font-size="17" font-weight="700">质量</text><text y="18" fill="#b8c7d9" font-size="13">ISO 25010</text></g>
+            <g transform="translate(255 92)"><circle r="40" fill="rgba(167,139,250,.18)" stroke="#a78bfa"/><text y="-5" fill="#fff" font-size="17" font-weight="700">风险</text><text y="18" fill="#b8c7d9" font-size="13">SFM</text></g>
+            <g transform="translate(445 198)"><circle r="40" fill="rgba(110,231,255,.18)" stroke="#6ee7ff"/><text y="-5" fill="#fff" font-size="17" font-weight="700">量化</text><text y="18" fill="#b8c7d9" font-size="13">FMEA-AHP</text></g>
+            <g transform="translate(640 235)"><circle r="40" fill="rgba(167,139,250,.18)" stroke="#a78bfa"/><text y="-5" fill="#fff" font-size="17" font-weight="700">排序</text><text y="18" fill="#b8c7d9" font-size="13">WRPN</text></g>
+            <g transform="translate(820 92)"><circle r="40" fill="rgba(52,211,153,.18)" stroke="#34d399"/><text y="-5" fill="#fff" font-size="17" font-weight="700">管控</text><text y="18" fill="#b8c7d9" font-size="13">SBOM/CI</text></g>
+            <g transform="translate(1010 160)"><circle r="40" fill="rgba(52,211,153,.18)" stroke="#34d399"/><text y="-5" fill="#fff" font-size="17" font-weight="700">验证</text><text y="18" fill="#b8c7d9" font-size="13">模拟测试</text></g>
+          </g>
+        </svg>
+      </div>
+      <div class="footer"><span>路线：ISO/IEC 25010 → SBOM → FMEA-AHP → WRPN → 风险管控 → 实验验证</span><span>08</span></div>
+      <aside class="notes">这页相当于全场导航。建议讲完后提醒老师：后面的内容会依次回答三个问题——怎么评估、怎么排序、怎么验证。</aside>
+    </section>
+
+    <section class="slide" data-title="质量评估框架">
+      <div class="split-title"><h2>质量评估框架：把供应链风险纳入软件质量</h2><span class="section-no">模型构建</span></div>
+      <div class="grid sidebar">
+        <div class="card strong">
+          <span class="tag primary">质量特性</span>
+          <ul class="clean">
+            <li>安全性</li>
+            <li>可靠性</li>
+            <li>可维护性</li>
+            <li>兼容性</li>
+            <li>可用性</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag accent">供应链失效模式映射</span>
+          <table class="table">
+            <thead><tr><th>质量特性</th><th>供应链风险表现</th><th>评估关注点</th></tr></thead>
+            <tbody>
+              <tr><td>安全性</td><td>依赖项投毒、漏洞传导</td><td>漏洞暴露、恶意代码、检测能力</td></tr>
+              <tr><td>可靠性</td><td>关键组件停维、构建污染</td><td>服务连续性、组件可替代性</td></tr>
+              <tr><td>可维护性</td><td>依赖版本失控、SBOM 不准确</td><td>可追溯、可更新、可审计</td></tr>
+              <tr><td>兼容性</td><td>许可证冲突、版本不兼容</td><td>合规风险、集成稳定性</td></tr>
+              <tr><td>可用性</td><td>社区响应迟缓、发布节奏失衡</td><td>漏洞响应、补丁维护</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="footer"><span>核心思想：质量评估不是只看“产品本体”，还要看“产品依赖链”</span><span>09</span></div>
+      <aside class="notes">这一页要强调“映射关系”。比如依赖投毒不仅是安全风险，也会影响可靠性和用户信任；SBOM 不准确不仅是文档问题，而是可维护性和可追溯性的质量问题。</aside>
+    </section>
+
+    <section class="slide" data-title="SBOM 与依赖层级">
+      <div class="split-title"><h2>SBOM：把复杂依赖链转化为可管理对象</h2><span class="section-no">模型构建</span></div>
+      <div class="chain">
+        <div class="tier">
+          <span class="tag primary">一级模块</span>
+          <h3>项目自身维护</h3>
+          <p class="muted">核心功能模块，受项目团队直接控制。</p>
+          <div class="chip-row"><span class="chip">blocksuite</span><span class="chip">kanban</span><span class="chip">canvas</span></div>
+        </div>
+        <div class="tier">
+          <span class="tag warn">二级依赖</span>
+          <h3>直接外部依赖</h3>
+          <p class="muted">通过包管理器直接引入，是投毒和漏洞传播的重点入口。</p>
+          <div class="chip-row"><span class="chip">React</span><span class="chip">NestJS</span><span class="chip">MUI</span></div>
+        </div>
+        <div class="tier">
+          <span class="tag danger">三级依赖</span>
+          <h3>传递依赖</h3>
+          <p class="muted">隐藏在直接依赖下游，人工审查更难发现。</p>
+          <div class="chip-row"><span class="chip">yjs</span><span class="chip">socket.io</span><span class="chip">zod</span></div>
+        </div>
+      </div>
+      <div class="card gradient" style="margin-top:28px">
+        <h3>SBOM 的作用</h3>
+        <div class="grid three">
+          <ul class="clean"><li>记录组件名称、版本、许可证和来源</li></ul>
+          <ul class="clean"><li>建立依赖基线，支持版本比对</li></ul>
+          <ul class="clean"><li>支撑漏洞定位、白名单校验和自动阻断</li></ul>
+        </div>
+      </div>
+      <div class="footer"><span>没有 SBOM，风险只能靠猜；有了 SBOM，风险才能被看见</span><span>10</span></div>
+      <aside class="notes">这里建议举例：三级依赖往往不会直接出现在开发者关注的 package.json 中，但它可能通过锁文件和传递依赖进入项目。SBOM 的价值就在于把这些隐藏层级显性化。</aside>
+    </section>
+
+    <section class="slide" data-title="FMEA-AHP 模型">
+      <div class="split-title"><h2>风险量化：FMEA-AHP 加权排序模型</h2><span class="section-no">模型构建</span></div>
+      <div class="grid two">
+        <div class="card strong">
+          <span class="tag primary">FMEA 三维评分</span>
+          <div class="formula">RPN = S × O × D</div>
+          <table class="table">
+            <tbody>
+              <tr><td><b>S</b> Severity</td><td>严重度</td><td>风险一旦发生的影响</td></tr>
+              <tr><td><b>O</b> Occurrence</td><td>发生频率</td><td>风险发生的可能性</td></tr>
+              <tr><td><b>D</b> Detection</td><td>探测难度</td><td>风险被发现的难易程度</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <span class="tag accent">AHP 改进</span>
+          <p class="body-text">传统 RPN 默认 S、O、D 权重相同，难以反映开源软件不同失效模式的重要性差异。本文通过两级 AHP 计算权重，再形成加权风险优先级。</p>
+          <div class="formula">f(Wᵢⱼ) = Wˢ × Wᵒ × Wᵈ<br>WRPN = RPN × f(Wᵢⱼ)</div>
+          <ul class="clean"><li>15 位专家完成 AHP 两两比较</li><li>5 位专家完成 S/O/D 评分与结果论证</li></ul>
+        </div>
+      </div>
+      <div class="footer"><span>模型输出不是“绝对风险值”，而是“治理优先级”</span><span>11</span></div>
+      <aside class="notes">要注意公式不要讲错：本文的 WRPN 不是加权求和，而是 RPN 乘以综合权重因子。讲的时候可以说，引入 AHP 后，相同 RPN 的风险会因其在 Affine 供应链结构中的重要性不同而排序不同。</aside>
+    </section>
+
+    <section class="slide" data-title="风险排序结果">
+      <div class="split-title"><h2>排序结果：高优先级风险集中在依赖安全与透明度</h2><span class="section-no">模型结果</span></div>
+      <div class="grid wide-narrow">
+        <div class="card">
+          <span class="tag danger">WRPN Top 6</span>
+          <div class="bar-chart">
+            <div class="bar-row"><span>SFM1.2 依赖项投毒</span><div class="bar-track"><div class="bar-fill" style="--w:100%"></div></div><span class="bar-value">0.1774</span></div>
+            <div class="bar-row"><span>SFM1.1 含漏洞组件</span><div class="bar-track"><div class="bar-fill" style="--w:95%"></div></div><span class="bar-value">0.1679</span></div>
+            <div class="bar-row"><span>SFM2.1 构建污染</span><div class="bar-track"><div class="bar-fill" style="--w:54%"></div></div><span class="bar-value">0.0965</span></div>
+            <div class="bar-row"><span>SFM2.2 高危漏洞未发现</span><div class="bar-track"><div class="bar-fill" style="--w:49%"></div></div><span class="bar-value">0.0873</span></div>
+            <div class="bar-row"><span>SFM1.5 SBOM 不准确</span><div class="bar-track"><div class="bar-fill" style="--w:20%"></div></div><span class="bar-value">0.0361</span></div>
+            <div class="bar-row"><span>SFM1.3 过时/停维组件</span><div class="bar-track"><div class="bar-fill" style="--w:19%"></div></div><span class="bar-value">0.0336</span></div>
+          </div>
+        </div>
+        <div class="card strong">
+          <span class="tag accent">关键发现</span>
+          <ul class="clean">
+            <li>SFM1.2 保持第一，依赖投毒是最优先治理对象</li>
+            <li>SFM1.1 排序上升 7 位，说明含漏洞第三方组件风险被传统 RPN 低估</li>
+            <li>SFM2.2 排序上升 9 位，核心代码高危漏洞未及时发现值得重点关注</li>
+            <li>SFM1.5 排名进入前五，SBOM 透明度成为质量管理抓手</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer"><span>从“经验判断”转为“加权排序”，为管控措施提供优先级依据</span><span>12</span></div>
+      <aside class="notes">这一页是模型结果页，讲的时候别逐条念表。抓三条：依赖投毒第一；含漏洞组件被显著抬高；SBOM 不准确进入前五。这样自然引出下一页的管控措施。</aside>
+    </section>
+
+    <section class="slide" data-title="管控措施">
+      <div class="split-title"><h2>管控方案：技术、流程、管理三层闭环</h2><span class="section-no">系统实施</span></div>
+      <div class="grid three">
+        <div class="card strong">
+          <span class="tag primary">技术层</span>
+          <ul class="clean">
+            <li>自动生成与校验 SBOM</li>
+            <li>依赖白名单与版本锁定</li>
+            <li>多级依赖递归扫描</li>
+            <li>漏洞验证与风险报告</li>
+          </ul>
+        </div>
+        <div class="card strong">
+          <span class="tag accent">流程层</span>
+          <ul class="clean">
+            <li>将安全检查接入 CI/CD</li>
+            <li>PR 阶段自动阻断异常依赖</li>
+            <li>关键依赖变更触发人工复核</li>
+            <li>建立异常响应与回退机制</li>
+          </ul>
+        </div>
+        <div class="card strong">
+          <span class="tag secondary">管理层</span>
+          <ul class="clean">
+            <li>制定 SBOM 管理规范</li>
+            <li>按风险等级分级审核</li>
+            <li>持续监测组件维护状态</li>
+            <li>形成社区安全响应流程</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote" style="margin-top:28px">管控逻辑：先让风险可见，再让风险可排序，最后让风险在合并前被阻断。</div>
+      <div class="footer"><span>管控措施围绕 WRPN 排名前列风险展开，避免“平均用力”</span><span>13</span></div>
+      <aside class="notes">这页讲工程落地。可以强调：本文不是只提出模型，而是把模型结果转成了治理动作，例如 SBOM 校验、依赖白名单、CI/CD 阻断，这些都能直接嵌入项目研发流程。</aside>
+    </section>
+
+    <section class="slide" data-title="自动化工作流">
+      <div class="split-title"><h2>系统实施：SBOM 与 CI/CD 自动化工作流</h2><span class="section-no">系统实施</span></div>
+      <div class="grid two">
+        <div class="card">
+          <span class="tag primary">工作流</span>
+          <div class="timeline">
+            <div class="item"><b>1. 开发者提交 PR</b><p>触发 GitHub Actions，读取 package、lockfile 与 SBOM 基线。</p></div>
+            <div class="item"><b>2. 依赖扫描与版本比对</b><p>识别新增、替换、异常版本和深层传递依赖变化。</p></div>
+            <div class="item"><b>3. 风险分级与报告</b><p>结合白名单、漏洞库、关键依赖清单生成风险结果。</p></div>
+            <div class="item"><b>4. 自动阻断或人工复核</b><p>高风险变更阻断合并，中风险进入人工审核。</p></div>
+          </div>
+        </div>
+        <div class="card strong">
+          <span class="tag accent">实验环境</span>
+          <table class="table">
+            <tbody>
+              <tr><td>操作系统</td><td>Ubuntu 20.04</td></tr>
+              <tr><td>运行环境</td><td>Node.js 22.0.0</td></tr>
+              <tr><td>包管理器</td><td>npm 10.5.1</td></tr>
+              <tr><td>版本管理</td><td>Git 2.38+</td></tr>
+              <tr><td>验证方式</td><td>二级/三级依赖投毒模拟</td></tr>
+            </tbody>
+          </table>
+          <div class="card soft" style="margin-top:20px"><p class="body-text">目标不是“发现所有问题”，而是在项目合并前发现高优先级供应链风险。</p></div>
+        </div>
+      </div>
+      <div class="footer"><span>自动化工具链降低人工审核负担，也提升深层依赖风险发现能力</span><span>14</span></div>
+      <aside class="notes">讲这里时可以把它当成工程系统而非理论模型：PR 进来之后自动查 SBOM、扫依赖、看白名单，发现异常直接阻断。这样老师会看到论文和工程实践的连接。</aside>
+    </section>
+
+    <section class="slide" data-title="二级依赖实验">
+      <div class="split-title"><h2>模拟测试一：二级依赖投毒攻击</h2><span class="section-no">实验验证</span></div>
+      <div class="grid two">
+        <div class="card strong">
+          <span class="tag danger">攻击场景</span>
+          <p class="body-text">攻击者将直接依赖伪装为正常补丁版本，例如：</p>
+          <div class="formula" style="font-size:23px">@emotion/react@11.11.1-security-patch</div>
+          <ul class="clean">
+            <li>版本号看似合理，容易绕过人工 diff 审查</li>
+            <li>直接影响项目构建和运行链路</li>
+            <li>与 SFM1.2 依赖投毒、SFM1.1 漏洞组件直接相关</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag accent">检测与阻断</span>
+          <div class="steps" style="flex-direction:column">
+            <div class="step"><b>SBOM 比对</b><span>发现版本不在基线与白名单内</span></div>
+            <div class="step"><b>依赖来源校验</b><span>确认可疑包并非预设可信来源</span></div>
+            <div class="step"><b>PR 自动阻断</b><span>阻止包含恶意依赖的合并请求</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>二级依赖风险可以在 PR 阶段通过 SBOM + 白名单机制提前暴露</span><span>15</span></div>
+      <aside class="notes">这页强调“直接依赖”的场景。结论是：自动化系统可以在 PR 阶段发现异常版本号，并通过 SBOM 白名单机制阻断。</aside>
+    </section>
+
+    <section class="slide" data-title="三级依赖实验">
+      <div class="split-title"><h2>模拟测试二：三级依赖投毒攻击</h2><span class="section-no">实验验证</span></div>
+      <div class="grid two">
+        <div class="card strong">
+          <span class="tag danger">为什么更难？</span>
+          <ul class="clean">
+            <li>风险隐藏在直接依赖下游，开发者未必主动关注</li>
+            <li>变更可能只体现在锁文件和依赖树局部</li>
+            <li>版本号可伪装为常规补丁更新</li>
+            <li>人工 PR 审查很难完整还原依赖传播链</li>
+          </ul>
+          <div class="formula" style="font-size:22px">直接依赖 → 传递依赖 → 深层可疑版本</div>
+        </div>
+        <div class="card">
+          <span class="tag accent">防护要点</span>
+          <div class="mini-flow">
+            <div class="box"><div class="icon">🧾</div><b>SBOM 基线</b><p>记录组件层级和版本基线</p></div>
+            <div class="box"><div class="icon">🌲</div><b>依赖树递归</b><p>追踪二级以下传递依赖</p></div>
+            <div class="box"><div class="icon">🛡️</div><b>自动阻断</b><p>将隐藏变化转为风险信号</p></div>
+          </div>
+          <p class="body-text" style="margin-top:26px">实验表明，深度依赖扫描能够发现类似 <strong>react-remove-scroll</strong> 的深层可疑版本，并确认依赖链完整性被破坏。</p>
+        </div>
+      </div>
+      <div class="footer"><span>三级依赖实验验证了“SBOM + 锁文件比对 + 递归扫描”的必要性</span><span>16</span></div>
+      <aside class="notes">这页是高光页。可以说：如果只看 package.json，三级依赖风险可能不可见；通过 SBOM 和依赖树递归扫描，隐藏在深层的异常被转化为可审计的风险信号。</aside>
+    </section>
+
+    <section class="slide" data-title="效果评估">
+      <div class="split-title"><h2>效果评估：关键供应链风险显著降低</h2><span class="section-no">结果分析</span></div>
+      <div class="grid wide-narrow">
+        <div class="card">
+          <span class="tag accent">实施前后 RPN 对比</span>
+          <table class="table">
+            <thead><tr><th>风险项</th><th class="right">缓解前</th><th class="right">优化后</th><th class="right">降幅</th></tr></thead>
+            <tbody>
+              <tr><td>SFM1.1 含漏洞第三方组件</td><td class="right">192</td><td class="right">24</td><td class="right">87.5%</td></tr>
+              <tr><td>SFM1.2 依赖项投毒</td><td class="right">432</td><td class="right">63</td><td class="right">85.4%</td></tr>
+              <tr><td>SFM1.3 过时/停维组件</td><td class="right">192</td><td class="right">40</td><td class="right">79.2%</td></tr>
+              <tr><td>SFM1.4 许可证冲突</td><td class="right">252</td><td class="right">72</td><td class="right">71.4%</td></tr>
+              <tr><td>SFM1.5 SBOM 缺失/不准确</td><td class="right">252</td><td class="right">24</td><td class="right">90.5%</td></tr>
+              <tr><td>SFM1.6 关键上游断供</td><td class="right">240</td><td class="right">70</td><td class="right">70.8%</td></tr>
+              <tr><td>SFM1.7 外部依赖停维</td><td class="right">96</td><td class="right">32</td><td class="right">66.7%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="result-badge">
+          <div>
+            <div class="percent">78.8%</div>
+            <div class="label">关键风险 RPN 平均降低比例</div>
+            <div class="chip-row" style="justify-content:center;margin-top:24px"><span class="chip">SBOM 校验</span><span class="chip">依赖扫描</span><span class="chip">CI 阻断</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>风险降低来自自动化检测、SBOM 管理和分级审核机制的共同作用</span><span>17</span></div>
+      <aside class="notes">这页数字要重点讲：平均降低 78.8%，其中 SBOM 缺失/不准确降幅 90.5%，依赖投毒降幅 85.4%。这直接证明措施对高优先级风险有效。</aside>
+    </section>
+
+    <section class="slide" data-title="结论与展望">
+      <div class="split-title"><h2>研究结论及展望</h2><span class="section-no">结论</span></div>
+      <div class="grid two">
+        <div class="card strong">
+          <span class="tag primary">主要结论</span>
+          <ul class="clean">
+            <li>构建了适用于开源知识库软件的供应链风险导向质量评估框架</li>
+            <li>通过 FMEA-AHP 形成了可量化的 WRPN 风险排序方法</li>
+            <li>识别出依赖项投毒、含漏洞第三方组件、SBOM 透明度不足等高优先级风险</li>
+            <li>在 Affine 项目中验证了 SBOM、依赖扫描和自动化阻断的有效性</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag accent">未来展望</span>
+          <ul class="clean">
+            <li>扩大样本范围，验证模型在更多开源项目中的适用性</li>
+            <li>引入 AI 辅助风险识别和异常依赖预测</li>
+            <li>将 SBOM 与漏洞库、许可证库、社区活跃度监测进一步联动</li>
+            <li>推动形成开源知识库软件供应链治理最佳实践</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote" style="margin-top:30px;text-align:center;border-left:0;border-top:4px solid var(--primary);border-radius:18px">汇报完毕，敬请各位老师批评指正！</div>
+      <div class="footer"><span>答辩建议：结尾回扣“供应链风险导向”这一主线</span><span>18</span></div>
+      <aside class="notes">结尾建议：先讲三个关键词“框架、排序、验证”，然后用一句话收束——本文把供应链风险从不可见的工程隐患，转化为可度量、可排序、可管控的质量管理对象。</aside>
+    </section>
+
+  </main>
+  <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const counter = document.getElementById('counter');
+      const progress = document.getElementById('progress');
+      let index = 0;
+
+      function clamp(n) { return Math.max(0, Math.min(slides.length - 1, n)); }
+      function render() {
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === index);
+          slide.classList.toggle('prev', i < index);
+        });
+        counter.textContent = `${index + 1} / ${slides.length}`;
+        progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+        const title = slides[index]?.dataset.title || '';
+        document.title = `${index + 1}. ${title}｜开源知识库软件质量评估及风险管控研究`;
+      }
+      function go(n) { index = clamp(n); render(); }
+      function next() { go(index + 1); }
+      function prev() { go(index - 1); }
+
+      document.addEventListener('keydown', (e) => {
+        if (document.body.classList.contains('overview')) {
+          if (e.key.toLowerCase() === 'g' || e.key === 'Escape') {
+            document.body.classList.remove('overview'); render();
+          }
+          return;
+        }
+        if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+        if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+        if (e.key === 'Home') { e.preventDefault(); go(0); }
+        if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+        if (e.key.toLowerCase() === 'n') { document.body.classList.toggle('show-notes'); }
+        if (e.key.toLowerCase() === 'g') { document.body.classList.toggle('overview'); }
+        if (e.key.toLowerCase() === 'f') {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+          else document.exitFullscreen?.();
+        }
+      });
+      document.querySelector('.notes-toggle')?.addEventListener('click', () => document.body.classList.toggle('show-notes'));
+      slides.forEach((slide, i) => slide.addEventListener('click', () => {
+        if (document.body.classList.contains('overview')) { index = i; document.body.classList.remove('overview'); render(); }
+      }));
+      let startX = null;
+      document.addEventListener('pointerdown', e => { startX = e.clientX; });
+      document.addEventListener('pointerup', e => {
+        if (startX === null || document.body.classList.contains('overview')) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 80) dx < 0 ? next() : prev();
+        startX = null;
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
